@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fantasy Football Tracker</title>
+<style>
+  :root{
+    --bg:#0b1320;
+    --panel:#121d2e;
+    --panel2:#18263b;
+    --text:#f5f7fb;
+    --muted:#9dafc6;
+    --accent:#60a5fa;
+    --accent2:#34d399;
+    --danger:#fb7185;
+    --border:#2a3b54;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    background:linear-gradient(180deg,#08111e,#0e1726);
+    color:var(--text);
+    min-height:100vh;
+  }
+  .wrap{max-width:1100px;margin:auto;padding:20px}
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:15px;flex-wrap:wrap;margin-bottom:18px
+  }
+  h1{font-size:clamp(26px,5vw,42px);margin:0}
+  .subtitle{color:var(--muted);margin-top:4px}
+  .pill{
+    padding:8px 12px;border:1px solid var(--border);border-radius:999px;
+    color:var(--accent2);background:#0d1a28;font-weight:700
+  }
+  .card{
+    background:rgba(18,29,46,.96);border:1px solid var(--border);
+    border-radius:18px;padding:16px;margin-bottom:18px;
+    box-shadow:0 12px 30px rgba(0,0,0,.16)
+  }
+  .grid{
+    display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr 2fr auto;
+    gap:10px;align-items:end
+  }
+  label{font-size:12px;color:var(--muted);display:block;margin:0 0 5px 3px}
+  input,select{
+    width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border);
+    background:#0b1523;color:var(--text);outline:none
+  }
+  input:focus,select:focus{border-color:var(--accent)}
+  button{
+    border:none;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer
+  }
+  .add{background:var(--accent);color:#06101e;min-height:42px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .toolbar input{max-width:300px}
+  .toolbar select{max-width:180px}
+  .secondary{background:#22334a;color:var(--text)}
+  .danger{background:#3a1c28;color:#fecdd3}
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px
+  }
+  .stat{
+    background:var(--panel2);padding:15px;border-radius:14px;border:1px solid var(--border)
+  }
+  .stat b{font-size:25px;display:block;margin-top:3px}
+  .stat span{color:var(--muted);font-size:12px}
+  .tableWrap{overflow:auto;border-radius:12px;border:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse;min-width:850px}
+  th,td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left}
+  th{background:#17243a;color:#bdd0e8;font-size:12px;position:sticky;top:0}
+  tr:last-child td{border-bottom:none}
+  .pos{
+    display:inline-block;min-width:42px;text-align:center;
+    padding:5px 8px;border-radius:8px;background:#21344d;color:#cbe0ff;font-weight:800
+  }
+  .points{font-weight:900;color:#86efac}
+  .actions{white-space:nowrap}
+  .actions button{padding:7px 9px;margin-right:5px}
+  .edit{background:#2b3d56;color:#fff}
+  .remove{background:#4b1f2e;color:#fecdd3}
+  .empty{padding:28px;text-align:center;color:var(--muted)}
+  footer{color:#73869d;text-align:center;font-size:12px;padding:5px 0 20px}
+  @media(max-width:850px){
+    .grid{grid-template-columns:1fr 1fr}
+    .wide{grid-column:span 2}
+    .stats{grid-template-columns:1fr}
+    .add{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🏈 Fantasy Football Tracker</h1>
+      <div class="subtitle">Keep your players, weekly points, and notes in one place.</div>
+    </div>
+    <div class="pill">Saved automatically</div>
+  </header>
+
+  <section class="card">
+    <div class="grid">
+      <div class="wide">
+        <label>Player</label>
+        <input id="player" placeholder="e.g. Ja'Marr Chase" />
+      </div>
+      <div>
+        <label>Position</label>
+        <select id="position">
+          <option>QB</option><option>RB</option><option>WR</option><option>TE</option>
+          <option>FLEX</option><option>K</option><option>DEF</option>
+        </select>
+      </div>
+      <div>
+        <label>NFL Team</label>
+        <input id="team" placeholder="CIN" maxlength="4" />
+      </div>
+      <div>
+        <label>Week</label>
+        <input id="week" type="number" min="1" max="18" value="1" />
+      </div>
+      <div>
+        <label>Points</label>
+        <input id="points" type="number" step="0.1" placeholder="0.0" />
+      </div>
+      <div class="wide">
+        <label>Notes</label>
+        <input id="notes" placeholder="Starter, injury watch, matchup..." />
+      </div>
+      <button class="add" id="addBtn">Add Player</button>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><span>Players tracked</span><b id="countStat">0</b></div>
+    <div class="stat"><span>Total recorded points</span><b id="pointsStat">0.0</b></div>
+    <div class="stat"><span>Top recorded player</span><b id="topStat">—</b></div>
+  </section>
+
+  <section class="card">
+    <div class="toolbar">
+      <input id="search" placeholder="Search player, team, or notes..." />
+      <select id="filterPos">
+        <option value="">All positions</option>
+        <option>QB</option><option>RB</option><option>WR</option><option>TE</option>
+        <option>FLEX</option><option>K</option><option>DEF</option>
+      </select>
+      <select id="sortBy">
+        <option value="name">Sort: Player</option>
+        <option value="points">Sort: Points</option>
+        <option value="week">Sort: Week</option>
+        <option value="position">Sort: Position</option>
+      </select>
+      <button class="secondary" id="exportBtn">Export CSV</button>
+      <button class="danger" id="clearBtn">Clear All</button>
+    </div>
+
+    <div class="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>PLAYER</th><th>POS</th><th>TEAM</th><th>WEEK</th>
+            <th>POINTS</th><th>NOTES</th><th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty">No players yet. Add your first one above.</div>
+    </div>
+  </section>
+
+  <footer>Your data stays in this browser using local storage.</footer>
+</div>
+
+<script>
+const KEY = "fantasyFootballTracker_v1";
+let players = JSON.parse(localStorage.getItem(KEY) || "[]");
+let editingId = null;
+
+const $ = id => document.getElementById(id);
+const save = () => localStorage.setItem(KEY, JSON.stringify(players));
+
+function resetForm(){
+  $("player").value="";
+  $("position").value="QB";
+  $("team").value="";
+  $("points").value="";
+  $("notes").value="";
+  editingId=null;
+  $("addBtn").textContent="Add Player";
+}
+
+function addOrUpdate(){
+  const name=$("player").value.trim();
+  if(!name){ alert("Enter a player name first."); return; }
+
+  const item={
+    id: editingId || Date.now(),
+    name,
+    position:$("position").value,
+    team:$("team").value.trim().toUpperCase(),
+    week:Number($("week").value || 1),
+    points:Number($("points").value || 0),
+    notes:$("notes").value.trim()
+  };
+
+  if(editingId){
+    players=players.map(p=>p.id===editingId?item:p);
+  }else{
+    players.push(item);
+  }
+  save(); resetForm(); render();
+}
+
+function editPlayer(id){
+  const p=players.find(x=>x.id===id);
+  if(!p) return;
+  editingId=id;
+  $("player").value=p.name;
+  $("position").value=p.position;
+  $("team").value=p.team;
+  $("week").value=p.week;
+  $("points").value=p.points;
+  $("notes").value=p.notes;
+  $("addBtn").textContent="Save Changes";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function removePlayer(id){
+  players=players.filter(p=>p.id!==id);
+  save(); render();
+}
+
+function render(){
+  const q=$("search").value.toLowerCase();
+  const pos=$("filterPos").value;
+  const sort=$("sortBy").value;
+
+  let list=players.filter(p=>{
+    const hay=(p.name+" "+p.team+" "+p.notes).toLowerCase();
+    return hay.includes(q) && (!pos || p.position===pos);
+  });
+
+  list.sort((a,b)=>{
+    if(sort==="points") return b.points-a.points;
+    if(sort==="week") return b.week-a.week;
+    if(sort==="position") return a.position.localeCompare(b.position);
+    return a.name.localeCompare(b.name);
+  });
+
+  $("tbody").innerHTML=list.map(p=>`
+    <tr>
+      <td><strong>${escapeHtml(p.name)}</strong></td>
+      <td><span class="pos">${escapeHtml(p.position)}</span></td>
+      <td>${escapeHtml(p.team || "—")}</td>
+      <td>${p.week}</td>
+      <td class="points">${p.points.toFixed(1)}</td>
+      <td>${escapeHtml(p.notes || "—")}</td>
+      <td class="actions">
+        <button class="edit" onclick="editPlayer(${p.id})">Edit</button>
+        <button class="remove" onclick="removePlayer(${p.id})">Delete</button>
+      </td>
+    </tr>
+  `).join("");
+
+  $("empty").style.display=list.length?"none":"block";
+  $("countStat").textContent=players.length;
+  const total=players.reduce((s,p)=>s+p.points,0);
+  $("pointsStat").textContent=total.toFixed(1);
+  const top=[...players].sort((a,b)=>b.points-a.points)[0];
+  $("topStat").textContent=top ? `${top.name} (${top.points.toFixed(1)})` : "—";
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[c]));
+}
+
+function exportCSV(){
+  if(!players.length){ alert("There are no players to export."); return; }
+  const rows=[["Player","Position","Team","Week","Points","Notes"],
+    ...players.map(p=>[p.name,p.position,p.team,p.week,p.points,p.notes])];
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="fantasy-football-players.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+
+$("addBtn").onclick=addOrUpdate;
+$("search").oninput=render;
+$("filterPos").onchange=render;
+$("sortBy").onchange=render;
+$("exportBtn").onclick=exportCSV;
+$("clearBtn").onclick=()=>{
+  if(players.length && confirm("Delete every tracked player?")){
+    players=[]; save(); render(); resetForm();
+  }
+};
+
+render();
+</script>
+</body>
+</html>
