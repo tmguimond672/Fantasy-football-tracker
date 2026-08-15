@@ -1,316 +1,94 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fantasy Football Draft Board</title>
-
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      background: #111827;
-      color: white;
-    }
-
-    header {
-      background: #1f2937;
-      padding: 20px;
-      text-align: center;
-    }
-
-    h1 {
-      margin: 0;
-    }
-
-    .controls {
-      padding: 15px;
-      text-align: center;
-    }
-
-    button {
-      border: none;
-      padding: 10px 14px;
-      margin: 4px;
-      border-radius: 8px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .filter-btn {
-      background: #374151;
-      color: white;
-    }
-
-    .filter-btn:hover {
-      background: #4b5563;
-    }
-
-    .container {
-      max-width: 900px;
-      margin: auto;
-      padding: 15px;
-    }
-
-    .player {
-      background: #1f2937;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .player-info {
-      flex: 1;
-    }
-
-    .player-name {
-      font-size: 18px;
-      font-weight: bold;
-    }
-
-    .position {
-      color: #9ca3af;
-      font-size: 14px;
-      margin-top: 4px;
-    }
-
-    .draft-btn {
-      background: #dc2626;
-      color: white;
-    }
-
-    .mine-btn {
-      background: #16a34a;
-      color: white;
-    }
-
-    .reset-btn {
-      background: #f59e0b;
-      color: black;
-      margin-top: 15px;
-    }
-
-    .drafted {
-      opacity: 0.35;
-      text-decoration: line-through;
-    }
-
-    .mine {
-      border: 2px solid #22c55e;
-    }
-
-    h2 {
-      margin-top: 30px;
-    }
-
-    #myTeam {
-      background: #172554;
-      border-radius: 10px;
-      padding: 15px;
-    }
-
-    .team-player {
-      padding: 8px 0;
-      border-bottom: 1px solid #334155;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flag Me for Taunting — Draft HQ</title>
+<style>
+:root{--bg:#0b1020;--panel:#131b31;--panel2:#182441;--text:#f7f8fb;--muted:#9fb0c9;--accent:#59a7ff;--green:#48d597;--red:#ff6b7a;--yellow:#ffd166;--border:#2a395a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#08101c,#0d1424);color:var(--text);min-height:100vh}
+.wrap{max-width:1200px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:clamp(26px,5vw,46px);margin:0}.sub{color:var(--muted);margin-top:4px}.badge{border:1px solid var(--border);background:#10192c;color:var(--green);padding:8px 12px;border-radius:999px;font-weight:800}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:16px}.card{background:rgba(19,27,49,.96);border:1px solid var(--border);border-radius:18px;padding:15px;box-shadow:0 12px 28px rgba(0,0,0,.18)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.filter{border:1px solid var(--border);background:#0f182a;color:var(--text);padding:9px 13px;border-radius:999px;font-weight:800;cursor:pointer}.filter.active{background:var(--accent);color:#07111f;border-color:transparent}.filter:hover{filter:brightness(1.06)}
+.statusrow{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:2px 0 12px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.player-list{display:grid;gap:9px}.player{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;background:#0f182a;border:1px solid var(--border);border-radius:14px;padding:10px}.rank{font-size:20px;font-weight:900;text-align:center;color:var(--yellow)}.name{font-weight:900}.meta{font-size:12px;color:var(--muted);margin-top:2px}.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.actions button,.undo,.reset,.saveName{border:none;border-radius:10px;padding:8px 10px;font-weight:900;cursor:pointer}.mine{background:var(--green);color:#062015}.drafted{background:#293650;color:#e6edf8}.undo{background:#2a3751;color:#fff}.reset{background:#4a2230;color:#ffd4da}.saveName{background:var(--accent);color:#06101c}
+.side h2,.card h2{margin:0 0 10px}.roster{display:grid;gap:8px}.slot{display:grid;grid-template-columns:54px 1fr;gap:9px;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:#10192c}.slot b{color:var(--accent)}.slot .empty{color:#6f809b}.history{display:grid;gap:6px;max-height:260px;overflow:auto}.hist{font-size:13px;color:var(--muted);padding:7px 9px;border-radius:9px;background:#0f182a;border:1px solid var(--border)}
+.settings{margin-top:16px}.settings details{border-top:1px solid var(--border);padding-top:12px}.settings summary{cursor:pointer;font-weight:900}.nameedit{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}.nameedit input,textarea{width:100%;background:#0b1424;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px}.hint{color:var(--muted);font-size:12px;line-height:1.45;margin-top:8px}.small{font-size:12px;color:var(--muted)}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.player{grid-template-columns:38px minmax(0,1fr)}.actions{grid-column:1/-1;justify-content:stretch}.actions button{flex:1}.wrap{padding:10px}}
+</style>
 </head>
-
 <body>
-
-<header>
-  <h1>🏈 Fantasy Football Draft Board</h1>
-  <p>Tap players as they come off the board.</p>
-</header>
-
-<div class="controls">
-  <button class="filter-btn" onclick="filterPlayers('ALL')">All</button>
-  <button class="filter-btn" onclick="filterPlayers('RB')">RB</button>
-  <button class="filter-btn" onclick="filterPlayers('WR')">WR</button>
-  <button class="filter-btn" onclick="filterPlayers('QB')">QB</button>
-  <button class="filter-btn" onclick="filterPlayers('TE')">TE</button>
-</div>
-
-<div class="container">
-
-  <h2>🔥 Best Available</h2>
-  <div id="playerList"></div>
-
-  <h2>⭐ My Team</h2>
-  <div id="myTeam">
-    <p id="emptyTeam">No players drafted yet.</p>
+<div class="wrap">
+  <div class="top">
+    <div><h1 id="title">🚩 FLAG ME FOR TAUNTING 🚩</h1><div class="sub">2026 Fantasy Football Draft HQ</div></div>
+    <div class="badge">10-Team Draft Board</div>
   </div>
 
-  <button class="reset-btn" onclick="resetDraft()">Reset Draft</button>
+  <div class="grid">
+    <main class="card">
+      <div class="toolbar" id="filters"></div>
+      <div class="statusrow"><span id="viewLabel">Top 15 Available</span><span id="poolCount"></span></div>
+      <div id="players" class="player-list"></div>
+    </main>
 
+    <aside class="side">
+      <section class="card">
+        <h2>My Roster</h2>
+        <div id="roster" class="roster"></div>
+      </section>
+      <section class="card" style="margin-top:16px">
+        <h2>Draft History</h2>
+        <div style="display:flex;gap:8px;margin-bottom:10px"><button class="undo" id="undoBtn">↶ Undo Last</button><button class="reset" id="resetBtn">Reset Draft</button></div>
+        <div id="history" class="history"></div>
+      </section>
+      <section class="card settings">
+        <details>
+          <summary>⚙️ Draft Settings</summary>
+          <div class="nameedit"><input id="teamName" value="Flag Me for Taunting"><button class="saveName" id="saveName">Save Name</button></div>
+          <div class="hint">The board is built for a deeper pool: 30 RB, 30 WR, 20 QB, 20 TE, 15 K and 15 D/ST. The screen only shows the best 15 still available for whichever position you choose.</div>
+          <div class="hint"><b>Later ranking update:</b> we only replace the player order below — the whole site does not need rebuilt.</div>
+          <textarea id="rankingData" rows="9" style="margin-top:10px" spellcheck="false"></textarea>
+          <button class="saveName" id="loadRankings" style="margin-top:8px;width:100%">Load / Replace Rankings</button>
+          <div class="small" style="margin-top:6px">Format: one player per line as <b>Name | POS | Team</b>. Example: Jahmyr Gibbs | RB | DET</div>
+        </details>
+      </section>
+    </aside>
+  </div>
 </div>
-
 <script>
+const STORAGE='flagMeForTauntingDraftHQ_v2';
+const DEFAULT_PLAYERS=[
+['Jahmyr Gibbs','RB','DET'],['Bijan Robinson','RB','ATL'],['Ja\'Marr Chase','WR','CIN'],['Puka Nacua','WR','LAR'],['Jaxon Smith-Njigba','WR','SEA'],
+['Josh Allen','QB','BUF'],['Lamar Jackson','QB','BAL'],['Jayden Daniels','QB','WAS'],['Jalen Hurts','QB','PHI'],['Joe Burrow','QB','CIN'],
+['Saquon Barkley','RB','PHI'],['Christian McCaffrey','RB','SF'],['De\'Von Achane','RB','MIA'],['Jonathan Taylor','RB','IND'],['Breece Hall','RB','NYJ'],['Kyren Williams','RB','LAR'],['Josh Jacobs','RB','GB'],['James Cook','RB','BUF'],['Derrick Henry','RB','BAL'],['Kenneth Walker III','RB','SEA'],['Chase Brown','RB','CIN'],['Alvin Kamara','RB','NO'],['David Montgomery','RB','DET'],['James Conner','RB','ARI'],['Tony Pollard','RB','TEN'],['TreVeyon Henderson','RB','NE'],['Bucky Irving','RB','TB'],['Omarion Hampton','RB','LAC'],['RJ Harvey','RB','DEN'],['D\'Andre Swift','RB','CHI'],['Isiah Pacheco','RB','KC'],['Aaron Jones','RB','MIN'],['Rhamondre Stevenson','RB','NE'],['Jaylen Warren','RB','PIT'],['Tyrone Tracy Jr.','RB','NYG'],['Najee Harris','RB','LAC'],['Brian Robinson Jr.','RB','WAS'],['Zach Charbonnet','RB','SEA'],['Jordan Mason','RB','MIN'],['Rachaad White','RB','TB'],['Chuba Hubbard','RB','CAR'],['Austin Ekeler','RB','WAS'],['Tank Bigsby','RB','JAX'],['Tyjae Spears','RB','TEN'],
+['Justin Jefferson','WR','MIN'],['CeeDee Lamb','WR','DAL'],['Amon-Ra St. Brown','WR','DET'],['Malik Nabers','WR','NYG'],['Nico Collins','WR','HOU'],['A.J. Brown','WR','PHI'],['Brian Thomas Jr.','WR','JAX'],['Drake London','WR','ATL'],['Garrett Wilson','WR','NYJ'],['Tee Higgins','WR','CIN'],['Mike Evans','WR','TB'],['Ladd McConkey','WR','LAC'],['Davante Adams','WR','LAR'],['Tyreek Hill','WR','MIA'],['Marvin Harrison Jr.','WR','ARI'],['DK Metcalf','WR','PIT'],['DJ Moore','WR','CHI'],['Chris Olave','WR','NO'],['Jaylen Waddle','WR','MIA'],['DeVonta Smith','WR','PHI'],['George Pickens','WR','DAL'],['Xavier Worthy','WR','KC'],['Calvin Ridley','WR','TEN'],['Jameson Williams','WR','DET'],['Jordan Addison','WR','MIN'],['Rashee Rice','WR','KC'],['Courtland Sutton','WR','DEN'],['Rome Odunze','WR','CHI'],['Zay Flowers','WR','BAL'],['Terry McLaurin','WR','WAS'],['Chris Godwin','WR','TB'],['Jerry Jeudy','WR','CLE'],['Jauan Jennings','WR','SF'],['Khalil Shakir','WR','BUF'],['Jakobi Meyers','WR','LV'],
+['Patrick Mahomes','QB','KC'],['Baker Mayfield','QB','TB'],['Bo Nix','QB','DEN'],['Kyler Murray','QB','ARI'],['Justin Herbert','QB','LAC'],['Jordan Love','QB','GB'],['Dak Prescott','QB','DAL'],['Caleb Williams','QB','CHI'],['Brock Purdy','QB','SF'],['C.J. Stroud','QB','HOU'],['Drake Maye','QB','NE'],['Trevor Lawrence','QB','JAX'],['Tua Tagovailoa','QB','MIA'],['Matthew Stafford','QB','LAR'],['Michael Penix Jr.','QB','ATL'],
+['Brock Bowers','TE','LV'],['Trey McBride','TE','ARI'],['George Kittle','TE','SF'],['Sam LaPorta','TE','DET'],['Travis Kelce','TE','KC'],['T.J. Hockenson','TE','MIN'],['Mark Andrews','TE','BAL'],['Evan Engram','TE','DEN'],['David Njoku','TE','CLE'],['Dalton Kincaid','TE','BUF'],['Dallas Goedert','TE','PHI'],['Jake Ferguson','TE','DAL'],['Kyle Pitts','TE','ATL'],['Cole Kmet','TE','CHI'],['Pat Freiermuth','TE','PIT'],['Hunter Henry','TE','NE'],['Cade Otton','TE','TB'],['Zach Ertz','TE','WAS'],['Brenton Strange','TE','JAX'],['Tyler Warren','TE','IND'],
+['Brandon Aubrey','K','DAL'],['Cameron Dicker','K','LAC'],['Jake Bates','K','DET'],['Ka\'imi Fairbairn','K','HOU'],['Chase McLaughlin','K','TB'],['Harrison Butker','K','KC'],['Jake Elliott','K','PHI'],['Tyler Bass','K','BUF'],['Jason Sanders','K','MIA'],['Wil Lutz','K','DEN'],['Younghoe Koo','K','ATL'],['Matt Gay','K','WAS'],['Evan McPherson','K','CIN'],['Joshua Karty','K','LAR'],['Brandon McManus','K','GB'],
+['Philadelphia Eagles','D/ST','PHI'],['Denver Broncos','D/ST','DEN'],['Baltimore Ravens','D/ST','BAL'],['Pittsburgh Steelers','D/ST','PIT'],['Buffalo Bills','D/ST','BUF'],['Minnesota Vikings','D/ST','MIN'],['Detroit Lions','D/ST','DET'],['Green Bay Packers','D/ST','GB'],['Kansas City Chiefs','D/ST','KC'],['Houston Texans','D/ST','HOU'],['Los Angeles Chargers','D/ST','LAC'],['San Francisco 49ers','D/ST','SF'],['Cleveland Browns','D/ST','CLE'],['New York Jets','D/ST','NYJ'],['Tampa Bay Buccaneers','D/ST','TB']
+].map((x,i)=>({id:'p'+i,name:x[0],pos:x[1],team:x[2],rank:i+1,status:'available'}));
 
-const players = [
-  { name: "Bijan Robinson", position: "RB" },
-  { name: "Jahmyr Gibbs", position: "RB" },
-  { name: "Saquon Barkley", position: "RB" },
-  { name: "Justin Jefferson", position: "WR" },
-  { name: "Ja'Marr Chase", position: "WR" },
-  { name: "CeeDee Lamb", position: "WR" },
-  { name: "Amon-Ra St. Brown", position: "WR" },
-  { name: "Puka Nacua", position: "WR" },
-  { name: "Josh Allen", position: "QB" },
-  { name: "Lamar Jackson", position: "QB" },
-  { name: "Jalen Hurts", position: "QB" },
-  { name: "Patrick Mahomes", position: "QB" },
-  { name: "Brock Bowers", position: "TE" },
-  { name: "Trey McBride", position: "TE" },
-  { name: "George Kittle", position: "TE" }
-];
-
-let draftedPlayers =
-  JSON.parse(localStorage.getItem("draftedPlayers")) || {};
-
-let myPlayers =
-  JSON.parse(localStorage.getItem("myPlayers")) || {};
-
-let currentFilter = "ALL";
-
-function renderPlayers() {
-
-  const playerList = document.getElementById("playerList");
-  playerList.innerHTML = "";
-
-  players.forEach((player, index) => {
-
-    if (
-      currentFilter !== "ALL" &&
-      player.position !== currentFilter
-    ) return;
-
-    const div = document.createElement("div");
-    div.className = "player";
-
-    if (draftedPlayers[index]) {
-      div.classList.add("drafted");
-    }
-
-    if (myPlayers[index]) {
-      div.classList.add("mine");
-    }
-
-    div.innerHTML = `
-      <div class="player-info">
-        <div class="player-name">
-          ${index + 1}. ${player.name}
-        </div>
-        <div class="position">
-          ${player.position}
-        </div>
-      </div>
-
-      <div>
-        <button class="mine-btn"
-          onclick="draftMine(${index})">
-          Mine
-        </button>
-
-        <button class="draft-btn"
-          onclick="draftOther(${index})">
-          Drafted
-        </button>
-      </div>
-    `;
-
-    playerList.appendChild(div);
-  });
-
-  renderMyTeam();
-}
-
-function draftMine(index) {
-
-  draftedPlayers[index] = true;
-  myPlayers[index] = true;
-
-  saveDraft();
-  renderPlayers();
-}
-
-function draftOther(index) {
-
-  draftedPlayers[index] = true;
-  delete myPlayers[index];
-
-  saveDraft();
-  renderPlayers();
-}
-
-function renderMyTeam() {
-
-  const team = document.getElementById("myTeam");
-
-  team.innerHTML = "";
-
-  const indexes = Object.keys(myPlayers);
-
-  if (indexes.length === 0) {
-    team.innerHTML =
-      '<p id="emptyTeam">No players drafted yet.</p>';
-    return;
-  }
-
-  indexes.forEach(index => {
-
-    const player = players[index];
-
-    const div = document.createElement("div");
-    div.className = "team-player";
-
-    div.textContent =
-      player.position + " — " + player.name;
-
-    team.appendChild(div);
-  });
-}
-
-function filterPlayers(position) {
-  currentFilter = position;
-  renderPlayers();
-}
-
-function saveDraft() {
-
-  localStorage.setItem(
-    "draftedPlayers",
-    JSON.stringify(draftedPlayers)
-  );
-
-  localStorage.setItem(
-    "myPlayers",
-    JSON.stringify(myPlayers)
-  );
-}
-
-function resetDraft() {
-
-  if (!confirm("Reset the entire draft board?")) {
-    return;
-  }
-
-  draftedPlayers = {};
-  myPlayers = {};
-
-  localStorage.removeItem("draftedPlayers");
-  localStorage.removeItem("myPlayers");
-
-  renderPlayers();
-}
-
-renderPlayers();
-
+let state=JSON.parse(localStorage.getItem(STORAGE)||'null')||{teamName:'Flag Me for Taunting',players:DEFAULT_PLAYERS,history:[],filter:'ALL'};
+function save(){localStorage.setItem(STORAGE,JSON.stringify(state))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+function posOrder(p){return ({QB:1,RB:2,WR:3,TE:4,'D/ST':5,K:6}[p]||9)}
+function renderFilters(){const f=['ALL','RB','WR','QB','TE','K','D/ST'];document.getElementById('filters').innerHTML=f.map(x=>`<button class="filter ${state.filter===x?'active':''}" onclick="setFilter('${x}')">${x}</button>`).join('')}
+function setFilter(f){state.filter=f;save();render()}
+function available(){return state.players.filter(p=>p.status==='available'&&(state.filter==='ALL'||p.pos===state.filter)).sort((a,b)=>a.rank-b.rank)}
+function renderPlayers(){const list=available().slice(0,15);document.getElementById('viewLabel').textContent=state.filter==='ALL'?'Top 15 Available':`Top 15 ${state.filter} Available`;document.getElementById('poolCount').textContent=`${available().length} remaining in this view`;
+ document.getElementById('players').innerHTML=list.length?list.map((p,i)=>`<div class="player"><div class="rank">${i+1}</div><div><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.pos)} • ${esc(p.team)} • Overall pool rank ${p.rank}</div></div><div class="actions"><button class="mine" onclick="mark('${p.id}','mine')">MY PICK</button><button class="drafted" onclick="mark('${p.id}','drafted')">DRAFTED</button></div></div>`).join(''):'<div class="small">No available players in this view.</div>'}
+function mark(id,status){const p=state.players.find(x=>x.id===id);if(!p||p.status!=='available')return;p.status=status;state.history.push({id,status,at:Date.now()});save();render()}
+function undo(){const h=state.history.pop();if(!h)return;const p=state.players.find(x=>x.id===h.id);if(p)p.status='available';save();render()}
+function resetDraft(){if(!confirm('Reset all drafted/my-pick selections?'))return;state.players.forEach(p=>p.status='available');state.history=[];save();render()}
+function renderRoster(){const mine=state.players.filter(p=>p.status==='mine').sort((a,b)=>posOrder(a.pos)-posOrder(b.pos)||a.rank-b.rank);const slots=['QB','RB','RB','WR','WR','TE','FLEX','K','D/ST'];const used=new Set();let html='';for(const slot of slots){let p;if(slot==='FLEX')p=mine.find(x=>!used.has(x.id)&&['RB','WR','TE'].includes(x.pos));else p=mine.find(x=>!used.has(x.id)&&x.pos===slot);if(p)used.add(p.id);html+=`<div class="slot"><b>${slot}</b><span>${p?esc(p.name):'<span class="empty">Open</span>'}</span></div>`}const bench=mine.filter(x=>!used.has(x.id));if(bench.length)html+=`<div class="slot"><b>BENCH</b><span>${bench.map(x=>esc(x.name)).join(', ')}</span></div>`;document.getElementById('roster').innerHTML=html}
+function renderHistory(){const h=[...state.history].reverse().slice(0,30);document.getElementById('history').innerHTML=h.length?h.map(x=>{const p=state.players.find(y=>y.id===x.id);return `<div class="hist">${x.status==='mine'?'✅ MY PICK':'❌ DRAFTED'} — ${p?esc(p.name):'Player'}</div>`}).join(''):'<div class="small">Nothing drafted yet.</div>'}
+function saveTeam(){state.teamName=document.getElementById('teamName').value.trim()||'Flag Me for Taunting';save();render()}
+function renderTitle(){document.getElementById('title').textContent=`🚩 ${state.teamName.toUpperCase()} 🚩`;document.getElementById('teamName').value=state.teamName}
+function rankingsText(){return state.players.sort((a,b)=>a.rank-b.rank).map(p=>`${p.name} | ${p.pos} | ${p.team}`).join('\n')}
+function loadRankings(){const text=document.getElementById('rankingData').value.trim();if(!text)return;const lines=text.split(/\n+/).map(x=>x.trim()).filter(Boolean);const arr=[];for(const line of lines){const [name,pos,team]=line.split('|').map(x=>(x||'').trim());if(!name||!pos)continue;arr.push({id:'r'+arr.length+'_'+Date.now(),name,pos:pos.toUpperCase(),team:team.toUpperCase(),rank:arr.length+1,status:'available'})}if(arr.length<10){alert('I only found a few valid lines. Use: Name | POS | Team');return}if(!confirm(`Replace the current rankings with ${arr.length} players?`))return;state.players=arr;state.history=[];save();render()}
+function render(){renderTitle();renderFilters();renderPlayers();renderRoster();renderHistory();document.getElementById('rankingData').value=rankingsText()}
+document.getElementById('undoBtn').onclick=undo;document.getElementById('resetBtn').onclick=resetDraft;document.getElementById('saveName').onclick=saveTeam;document.getElementById('loadRankings').onclick=loadRankings;render();
 </script>
-
 </body>
 </html>
