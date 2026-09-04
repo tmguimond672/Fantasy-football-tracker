@@ -21,17 +21,15 @@ h1{font-size:clamp(26px,5vw,46px);margin:0}.sub{color:var(--muted);margin-top:4p
 <body>
 <div class="wrap">
   <div class="top">
-    <div><h1 id="title">🚩 FLAG ME FOR TAUNTING 🚩</h1><div class="sub">2026 Fantasy Football Draft HQ</div></div>
-    <div class="badge">10-Team Draft Board</div>
+    <div><h1 id="title">🚩 FLAG ME FOR TAUNTING 🚩</h1><div class="sub">2026 Fantasy Football Draft HQ • Updated Sep 4</div></div>
+    <div class="badge">Draft-Day Board • 10 Teams</div>
   </div>
-
   <div class="grid">
     <main class="card">
       <div class="toolbar" id="filters"></div>
       <div class="statusrow"><span id="viewLabel">Top 15 Available</span><span id="poolCount"></span></div>
       <div id="players" class="player-list"></div>
     </main>
-
     <aside class="side">
       <section class="card">
         <h2>My Roster</h2>
@@ -46,27 +44,52 @@ h1{font-size:clamp(26px,5vw,46px);margin:0}.sub{color:var(--muted);margin-top:4p
         <details>
           <summary>⚙️ Draft Settings</summary>
           <div class="nameedit"><input id="teamName" value="Flag Me for Taunting"><button class="saveName" id="saveName">Save Name</button></div>
-          <div class="hint">The board is built for a deeper pool: 30 RB, 30 WR, 20 QB, 20 TE, 15 K and 15 D/ST. The screen only shows the best 15 still available for whichever position you choose.</div>
-          <div class="hint"><b>Later ranking update:</b> we only replace the player order below — the whole site does not need rebuilt.</div>
+          <div class="hint">Draft-day player pool updated Sep 4, 2026. The screen shows the best 15 still available for whichever position you choose.</div>
+          <div class="hint"><b>Ranking update:</b> paste a new order below anytime — the whole site does not need rebuilt.</div>
           <textarea id="rankingData" rows="9" style="margin-top:10px" spellcheck="false"></textarea>
           <button class="saveName" id="loadRankings" style="margin-top:8px;width:100%">Load / Replace Rankings</button>
-          <div class="small" style="margin-top:6px">Format: one player per line as <b>Name | POS | Team</b>. Example: Jahmyr Gibbs | RB | DET</div>
+          <div class="small" style="margin-top:6px">Format: one player per line as <b>Name | POS | Team</b>.</div>
         </details>
       </section>
     </aside>
   </div>
 </div>
 <script>
-const STORAGE='flagMeForTauntingDraftHQ_v2';
+const STORAGE='flagMeForTauntingDraftHQ_v3';
+
 const DEFAULT_PLAYERS=[
 ['Jahmyr Gibbs','RB','DET'],['Bijan Robinson','RB','ATL'],['Ja\'Marr Chase','WR','CIN'],['Puka Nacua','WR','LAR'],['Jaxon Smith-Njigba','WR','SEA'],
-['Josh Allen','QB','BUF'],['Lamar Jackson','QB','BAL'],['Jayden Daniels','QB','WAS'],['Jalen Hurts','QB','PHI'],['Joe Burrow','QB','CIN'],
-['Saquon Barkley','RB','PHI'],['Christian McCaffrey','RB','SF'],['De\'Von Achane','RB','MIA'],['Jonathan Taylor','RB','IND'],['Breece Hall','RB','NYJ'],['Kyren Williams','RB','LAR'],['Josh Jacobs','RB','GB'],['James Cook','RB','BUF'],['Derrick Henry','RB','BAL'],['Kenneth Walker III','RB','SEA'],['Chase Brown','RB','CIN'],['Alvin Kamara','RB','NO'],['David Montgomery','RB','DET'],['James Conner','RB','ARI'],['Tony Pollard','RB','TEN'],['TreVeyon Henderson','RB','NE'],['Bucky Irving','RB','TB'],['Omarion Hampton','RB','LAC'],['RJ Harvey','RB','DEN'],['D\'Andre Swift','RB','CHI'],['Isiah Pacheco','RB','KC'],['Aaron Jones','RB','MIN'],['Rhamondre Stevenson','RB','NE'],['Jaylen Warren','RB','PIT'],['Tyrone Tracy Jr.','RB','NYG'],['Najee Harris','RB','LAC'],['Brian Robinson Jr.','RB','WAS'],['Zach Charbonnet','RB','SEA'],['Jordan Mason','RB','MIN'],['Rachaad White','RB','TB'],['Chuba Hubbard','RB','CAR'],['Austin Ekeler','RB','WAS'],['Tank Bigsby','RB','JAX'],['Tyjae Spears','RB','TEN'],
-['Justin Jefferson','WR','MIN'],['CeeDee Lamb','WR','DAL'],['Amon-Ra St. Brown','WR','DET'],['Malik Nabers','WR','NYG'],['Nico Collins','WR','HOU'],['A.J. Brown','WR','PHI'],['Brian Thomas Jr.','WR','JAX'],['Drake London','WR','ATL'],['Garrett Wilson','WR','NYJ'],['Tee Higgins','WR','CIN'],['Mike Evans','WR','TB'],['Ladd McConkey','WR','LAC'],['Davante Adams','WR','LAR'],['Tyreek Hill','WR','MIA'],['Marvin Harrison Jr.','WR','ARI'],['DK Metcalf','WR','PIT'],['DJ Moore','WR','CHI'],['Chris Olave','WR','NO'],['Jaylen Waddle','WR','MIA'],['DeVonta Smith','WR','PHI'],['George Pickens','WR','DAL'],['Xavier Worthy','WR','KC'],['Calvin Ridley','WR','TEN'],['Jameson Williams','WR','DET'],['Jordan Addison','WR','MIN'],['Rashee Rice','WR','KC'],['Courtland Sutton','WR','DEN'],['Rome Odunze','WR','CHI'],['Zay Flowers','WR','BAL'],['Terry McLaurin','WR','WAS'],['Chris Godwin','WR','TB'],['Jerry Jeudy','WR','CLE'],['Jauan Jennings','WR','SF'],['Khalil Shakir','WR','BUF'],['Jakobi Meyers','WR','LV'],
-['Patrick Mahomes','QB','KC'],['Baker Mayfield','QB','TB'],['Bo Nix','QB','DEN'],['Kyler Murray','QB','ARI'],['Justin Herbert','QB','LAC'],['Jordan Love','QB','GB'],['Dak Prescott','QB','DAL'],['Caleb Williams','QB','CHI'],['Brock Purdy','QB','SF'],['C.J. Stroud','QB','HOU'],['Drake Maye','QB','NE'],['Trevor Lawrence','QB','JAX'],['Tua Tagovailoa','QB','MIA'],['Matthew Stafford','QB','LAR'],['Michael Penix Jr.','QB','ATL'],
-['Brock Bowers','TE','LV'],['Trey McBride','TE','ARI'],['George Kittle','TE','SF'],['Sam LaPorta','TE','DET'],['Travis Kelce','TE','KC'],['T.J. Hockenson','TE','MIN'],['Mark Andrews','TE','BAL'],['Evan Engram','TE','DEN'],['David Njoku','TE','CLE'],['Dalton Kincaid','TE','BUF'],['Dallas Goedert','TE','PHI'],['Jake Ferguson','TE','DAL'],['Kyle Pitts','TE','ATL'],['Cole Kmet','TE','CHI'],['Pat Freiermuth','TE','PIT'],['Hunter Henry','TE','NE'],['Cade Otton','TE','TB'],['Zach Ertz','TE','WAS'],['Brenton Strange','TE','JAX'],['Tyler Warren','TE','IND'],
-['Brandon Aubrey','K','DAL'],['Cameron Dicker','K','LAC'],['Jake Bates','K','DET'],['Ka\'imi Fairbairn','K','HOU'],['Chase McLaughlin','K','TB'],['Harrison Butker','K','KC'],['Jake Elliott','K','PHI'],['Tyler Bass','K','BUF'],['Jason Sanders','K','MIA'],['Wil Lutz','K','DEN'],['Younghoe Koo','K','ATL'],['Matt Gay','K','WAS'],['Evan McPherson','K','CIN'],['Joshua Karty','K','LAR'],['Brandon McManus','K','GB'],
-['Philadelphia Eagles','D/ST','PHI'],['Denver Broncos','D/ST','DEN'],['Baltimore Ravens','D/ST','BAL'],['Pittsburgh Steelers','D/ST','PIT'],['Buffalo Bills','D/ST','BUF'],['Minnesota Vikings','D/ST','MIN'],['Detroit Lions','D/ST','DET'],['Green Bay Packers','D/ST','GB'],['Kansas City Chiefs','D/ST','KC'],['Houston Texans','D/ST','HOU'],['Los Angeles Chargers','D/ST','LAC'],['San Francisco 49ers','D/ST','SF'],['Cleveland Browns','D/ST','CLE'],['New York Jets','D/ST','NYJ'],['Tampa Bay Buccaneers','D/ST','TB']
+['Amon-Ra St. Brown','WR','DET'],['Jonathan Taylor','RB','IND'],['De\'Von Achane','RB','MIA'],['CeeDee Lamb','WR','DAL'],['Justin Jefferson','WR','MIN'],
+['James Cook','RB','BUF'],['Derrick Henry','RB','BAL'],['Chase Brown','RB','CIN'],['Christian McCaffrey','RB','SF'],['Trey McBride','TE','ARI'],
+['Brock Bowers','TE','LV'],['Drake London','WR','ATL'],['Nico Collins','WR','HOU'],['Chris Olave','WR','NO'],['Saquon Barkley','RB','PHI'],
+['Josh Allen','QB','BUF'],['Omarion Hampton','RB','LAC'],['Garrett Wilson','WR','NYJ'],['George Pickens','WR','DAL'],['A.J. Brown','WR','NE'],
+['Ashton Jeanty','RB','LV'],['Javonte Williams','RB','DAL'],['Jeremiyah Love','RB','ARI'],['Breece Hall','RB','NYJ'],['Kenneth Walker III','RB','KC'],
+['Kyren Williams','RB','LAR'],['Zay Flowers','WR','BAL'],['DeVonta Smith','WR','PHI'],['Davante Adams','WR','LAR'],['Tetairoa McMillan','WR','CAR'],
+['Tee Higgins','WR','CIN'],['Rashee Rice','WR','KC'],['Emeka Egbuka','WR','TB'],['Ladd McConkey','WR','LAC'],['Lamar Jackson','QB','BAL'],
+['Terry McLaurin','WR','WAS'],['Jameson Williams','WR','DET'],['Jaylen Waddle','WR','DEN'],['Travis Etienne Jr.','RB','NO'],['Quinshon Judkins','RB','CLE'],
+['D\'Andre Swift','RB','CHI'],['Jadarian Price','RB','SEA'],['Bhayshul Tuten','RB','JAX'],['Cam Skattebo','RB','NYG'],['David Montgomery','RB','HOU'],
+['Colston Loveland','TE','CHI'],['Tyler Warren','TE','IND'],['Harold Fannin Jr.','TE','CLE'],['DJ Moore','WR','BUF'],['Malik Nabers','WR','NYG'],
+['Mike Evans','WR','SF'],['Stefon Diggs','WR','WAS'],['Joe Burrow','QB','CIN'],['Drake Maye','QB','NE'],['Jayden Daniels','QB','WAS'],
+['Jalen Hurts','QB','PHI'],['Rhamondre Stevenson','RB','NE'],['TreVeyon Henderson','RB','NE'],['Bucky Irving','RB','TB'],['Kenneth Gainwell','RB','TB'],
+['Rome Odunze','WR','CHI'],['Luther Burden III','WR','CHI'],['Marvin Harrison Jr.','WR','ARI'],['Tony Pollard','RB','TEN'],['J.K. Dobbins','RB','DEN'],
+['Jonathon Brooks','RB','CAR'],['MarShawn Lloyd','RB','GB'],['Jaylen Warren','RB','PIT'],['Rico Dowdle','RB','PIT'],['Aaron Jones Sr.','RB','MIN'],
+['Chuba Hubbard','RB','CAR'],['Courtland Sutton','WR','DEN'],['Carnell Tate','WR','TEN'],['Sam LaPorta','TE','DET'],['Tucker Kraft','TE','GB'],
+['George Kittle','TE','SF'],['Kyle Pitts','TE','ATL'],['Travis Kelce','TE','KC'],['Dak Prescott','QB','DAL'],['Justin Herbert','QB','LAC'],
+['Caleb Williams','QB','CHI'],['Brock Purdy','QB','SF'],['Patrick Mahomes','QB','KC'],['Matthew Stafford','QB','LAR'],['Jaxson Dart','QB','NYG'],
+['Trevor Lawrence','QB','JAX'],['Jared Goff','QB','DET'],['Bo Nix','QB','DEN'],['C.J. Stroud','QB','HOU'],['Jordan Love','QB','GB'],
+['Sam Darnold','QB','SEA'],['Michael Pittman Jr.','WR','PIT'],['DK Metcalf','WR','PIT'],['Michael Wilson','WR','ARI'],['Christian Watson','WR','GB'],
+['Matthew Golden','WR','GB'],['Rachaad White','RB','WAS'],['Jacory Croskey-Merritt','RB','WAS'],['Kyle Monangai','RB','CHI'],['Blake Corum','RB','LAR'],
+['RJ Harvey','RB','DEN'],['Parker Washington','WR','JAX'],['Jakobi Meyers','WR','JAX'],['Alec Pierce','WR','IND'],['Josh Downs','WR','IND'],
+['Wan\'Dale Robinson','WR','TEN'],['Brian Thomas Jr.','WR','JAX'],['Jordan Addison','WR','MIN'],['Khalil Shakir','WR','BUF'],['Xavier Worthy','WR','KC'],
+['Chris Godwin Jr.','WR','TB'],['Quentin Johnston','WR','LAC'],['Mark Andrews','TE','BAL'],['Jake Ferguson','TE','DAL'],['Dallas Goedert','TE','PHI'],
+['T.J. Hockenson','TE','MIN'],['Dalton Kincaid','TE','BUF'],['Isaiah Likely','TE','NYG'],['Juwan Johnson','TE','NO'],['Hunter Henry','TE','NE'],
+['Kenyon Sadiq','TE','NYJ'],['Terrance Ferguson','TE','LAR'],['Pat Freiermuth','TE','PIT'],['Brenton Strange','TE','JAX'],['Dalton Schultz','TE','HOU'],
+['Brandon Aubrey','K','DAL'],['Ka\'imi Fairbairn','K','HOU'],['Cameron Dicker','K','LAC'],['Jason Myers','K','SEA'],['Cam Little','K','JAX'],
+['Eddy Pineiro','K','SF'],['Chase McLaughlin','K','TB'],['Evan McPherson','K','CIN'],['Harrison Mevis','K','LAR'],['Cairo Santos','K','CHI'],
+['Wil Lutz','K','DEN'],['Tyler Loop','K','BAL'],['Chris Boswell','K','PIT'],['Andres Borregales','K','NE'],['Spencer Shrader','K','IND'],
+['Los Angeles Rams','D/ST','LAR'],['Houston Texans','D/ST','HOU'],['Seattle Seahawks','D/ST','SEA'],['Denver Broncos','D/ST','DEN'],['Pittsburgh Steelers','D/ST','PIT'],
+['Jacksonville Jaguars','D/ST','JAX'],['Minnesota Vikings','D/ST','MIN'],['New England Patriots','D/ST','NE'],['Cleveland Browns','D/ST','CLE'],['Baltimore Ravens','D/ST','BAL'],
+['Buffalo Bills','D/ST','BUF'],['Green Bay Packers','D/ST','GB'],['Philadelphia Eagles','D/ST','PHI'],['Kansas City Chiefs','D/ST','KC'],['San Francisco 49ers','D/ST','SF']
 ].map((x,i)=>({id:'p'+i,name:x[0],pos:x[1],team:x[2],rank:i+1,status:'available'}));
 
 let state=JSON.parse(localStorage.getItem(STORAGE)||'null')||{teamName:'Flag Me for Taunting',players:DEFAULT_PLAYERS,history:[],filter:'ALL'};
@@ -85,10 +108,14 @@ function renderRoster(){const mine=state.players.filter(p=>p.status==='mine').so
 function renderHistory(){const h=[...state.history].reverse().slice(0,30);document.getElementById('history').innerHTML=h.length?h.map(x=>{const p=state.players.find(y=>y.id===x.id);return `<div class="hist">${x.status==='mine'?'✅ MY PICK':'❌ DRAFTED'} — ${p?esc(p.name):'Player'}</div>`}).join(''):'<div class="small">Nothing drafted yet.</div>'}
 function saveTeam(){state.teamName=document.getElementById('teamName').value.trim()||'Flag Me for Taunting';save();render()}
 function renderTitle(){document.getElementById('title').textContent=`🚩 ${state.teamName.toUpperCase()} 🚩`;document.getElementById('teamName').value=state.teamName}
-function rankingsText(){return state.players.sort((a,b)=>a.rank-b.rank).map(p=>`${p.name} | ${p.pos} | ${p.team}`).join('\n')}
+function rankingsText(){return [...state.players].sort((a,b)=>a.rank-b.rank).map(p=>`${p.name} | ${p.pos} | ${p.team}`).join('\n')}
 function loadRankings(){const text=document.getElementById('rankingData').value.trim();if(!text)return;const lines=text.split(/\n+/).map(x=>x.trim()).filter(Boolean);const arr=[];for(const line of lines){const [name,pos,team]=line.split('|').map(x=>(x||'').trim());if(!name||!pos)continue;arr.push({id:'r'+arr.length+'_'+Date.now(),name,pos:pos.toUpperCase(),team:team.toUpperCase(),rank:arr.length+1,status:'available'})}if(arr.length<10){alert('I only found a few valid lines. Use: Name | POS | Team');return}if(!confirm(`Replace the current rankings with ${arr.length} players?`))return;state.players=arr;state.history=[];save();render()}
 function render(){renderTitle();renderFilters();renderPlayers();renderRoster();renderHistory();document.getElementById('rankingData').value=rankingsText()}
-document.getElementById('undoBtn').onclick=undo;document.getElementById('resetBtn').onclick=resetDraft;document.getElementById('saveName').onclick=saveTeam;document.getElementById('loadRankings').onclick=loadRankings;render();
+document.getElementById('undoBtn').onclick=undo;
+document.getElementById('resetBtn').onclick=resetDraft;
+document.getElementById('saveName').onclick=saveTeam;
+document.getElementById('loadRankings').onclick=loadRankings;
+render();
 </script>
 </body>
 </html>
